@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404 · 页面不存在" description="你访问的页面不存在。">
+  <div class="container">
+    <section class="not-found">
+      <p class="code" aria-hidden="true">404</p>
+      <p class="msg">
+        <span class="only-cyber">信号丢失：这个坐标在星图里不存在。</span>
+        <span class="only-editorial">这一页，大概被作者留白了。</span>
+        <span class="only-terminal">bash: 404: No such file or directory</span>
+      </p>
+      <p class="sub">页面可能已被移动、删除，或者从未存在过。</p>
+      <a class="btn btn-primary" href="/">回到首页</a>
+    </section>
+  </div>
+</BaseLayout>

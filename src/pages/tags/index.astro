@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { collectTags, publishedPosts, tagUrl } from '../../lib/utils';
+
+const all = publishedPosts(await getCollection('posts'));
+const tags = collectTags(all);
+const max = Math.max(1, ...tags.map((t) => t.count));
+---
+
+<BaseLayout title="标签" description="didahzy 站点内所有文章标签。">
+  <div class="container inner-page">
+    <header class="page-head">
+      <p class="kicker">Topics · 标签</p>
+      <h1>所有<span class="accent">标签</span></h1>
+      <p>共 {tags.length} 个标签，按文章数量从多到少排列，字越大文章越多。</p>
+    </header>
+
+    {
+      tags.length > 0 ? (
+        <div class="tags-wall">
+          {tags.map((t, i) => (
+            <a
+              class="tag reveal"
+              href={tagUrl(t.name)}
+              style={`--delay:${i * 40}ms; font-size:${(0.95 + (t.count / max) * 0.95).toFixed(2)}rem`}
+            >
+              {t.name}
+              <span class="count">{t.count}</span>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div class="empty-state is-visible">
+          <div class="big">✦</div>
+          还没有标签。
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>

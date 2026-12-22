@@ -1,0 +1,128 @@
+---
+import '@fontsource/space-grotesk/latin-400.css';
+import '@fontsource/space-grotesk/latin-500.css';
+import '@fontsource/space-grotesk/latin-600.css';
+import '@fontsource/space-grotesk/latin-700.css';
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/inter/latin-700.css';
+import '@fontsource/playfair-display/latin-400.css';
+import '@fontsource/playfair-display/latin-600.css';
+import '@fontsource/playfair-display/latin-700.css';
+import '@fontsource/playfair-display/latin-900.css';
+import '@fontsource/playfair-display/latin-400-italic.css';
+import '@fontsource/playfair-display/latin-600-italic.css';
+import '@fontsource/jetbrains-mono/latin-400.css';
+import '@fontsource/jetbrains-mono/latin-500.css';
+import '@fontsource/jetbrains-mono/latin-700.css';
+import 'katex/dist/katex.min.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import '../styles/markdown.css';
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  type?: 'website' | 'article';
+}
+
+const { title, description = site.description, type = 'website' } = Astro.props;
+const metaDescription = description?.trim();
+const pageTitle = title ? `${title} · ${site.title}` : `${site.title} · 个人站点`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="zh-CN" data-persona="cyber" data-mode="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{pageTitle}</title>
+    {metaDescription && <meta name="description" content={metaDescription} />}
+    <meta name="author" content={site.author} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title={`${site.title} RSS`} href="/rss.xml" />
+    <meta name="theme-color" content="#05060f" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={pageTitle} />
+    {metaDescription && <meta property="og:description" content={metaDescription} />}
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={site.title} />
+    <meta property="og:image" content={new URL(site.avatar, Astro.site).href} />
+    <meta name="twitter:card" content="summary" />
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        var p = 'cyber';
+        var m = 'light';
+        try {
+          var sp = localStorage.getItem('didahzy.persona');
+          if (sp === 'cyber' || sp === 'editorial' || sp === 'terminal') p = sp;
+          var sm = localStorage.getItem('didahzy.mode');
+          if (sm === 'light' || sm === 'dark') {
+            m = sm;
+          } else {
+            m = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+        } catch (e) {
+          m = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        d.dataset.persona = p;
+        d.dataset.mode = m;
+      })();
+    </script>
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <div class="bg-scene" aria-hidden="true">
+      <canvas id="bg-canvas" class="bg-canvas"></canvas>
+      <div class="bg-aurora"><span></span><span></span><span></span></div>
+      <div class="bg-grid"></div>
+      <div class="bg-grain"></div>
+      <div class="bg-scanlines"></div>
+    </div>
+    <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+
+    <Header />
+
+    <main id="main" class="site-main">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <button class="to-top" type="button" aria-label="返回顶部" title="返回顶部">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 19V5M6 11l6-6 6 6" />
+      </svg>
+    </button>
+
+    <script>
+      import { initTheme } from '../scripts/theme';
+      import { initBackground } from '../scripts/background';
+      import { initEffects } from '../scripts/effects';
+      import { initArticle } from '../scripts/article';
+      import { initPostList } from '../scripts/post-list';
+
+      const boot = () => {
+        initTheme();
+        initBackground();
+        initEffects();
+        initArticle();
+        initPostList();
+      };
+
+      document.addEventListener('astro:page-load', boot);
+    </script>
+  </body>
+</html>

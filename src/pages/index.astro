@@ -1,0 +1,207 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import { site } from '../data/site';
+import { collectTags, publishedPosts, tagUrl } from '../lib/utils';
+
+const all = publishedPosts(await getCollection('posts'));
+const latest = all.slice(0, 5);
+const tags = collectTags(all);
+// 头像周围漂浮的标签直接取文章里出现最多的标签（最多 4 个），没有文章时不显示
+const chipTags = tags.slice(0, 4);
+const techCount = all.filter((p) => p.data.type === 'tech').length;
+const essayCount = all.filter((p) => p.data.type === 'essay').length;
+const maxTagCount = Math.max(1, ...tags.map((t) => t.count));
+
+const marqueeItems = [
+  'TECH NOTES',
+  'ESSAYS',
+  'MATHEMATICS',
+  'CODE',
+  'THINKING',
+  'LaTeX',
+  'LIFE',
+  'CREATIVE CODING',
+];
+const stats = [
+  { label: '篇文章', value: all.length },
+  { label: '技术文章', value: techCount },
+  { label: '随笔', value: essayCount },
+  { label: '个标签', value: tags.length },
+];
+---
+
+<BaseLayout>
+  <div class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-copy">
+        <h1 class="hero-title">
+          <span class="glitch-layer" aria-hidden="true">{site.title}</span>
+          <span class="title-text">{site.title}</span>
+        </h1>
+
+        {
+          site.taglines.length > 0 && (
+            <p class="hero-type">
+              <span class="prompt" aria-hidden="true">
+                <span class="only-cyber">~/</span>
+                <span class="only-editorial">—</span>
+                <span class="only-terminal">didahzy@github:~$</span>
+              </span>
+              <span class="type-target" data-words={JSON.stringify(site.taglines)}>
+                {site.taglines[0]}
+              </span>
+              <span class="type-caret" aria-hidden="true"></span>
+            </p>
+          )
+        }
+
+        {site.description && <p class="hero-desc">{site.description}</p>}
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/posts/">
+            浏览文章 <span aria-hidden="true">→</span>
+          </a>
+          <a class="btn btn-ghost" href="/about/">关于我</a>
+        </div>
+
+        <div class="hero-links">
+          <a class="icon-link" href={site.github} target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .5z" />
+            </svg>
+            GitHub
+          </a>
+          <a class="icon-link" href="/rss.xml">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" />
+              <circle cx="5" cy="19" r="1.4" fill="currentColor" stroke="none" />
+            </svg>
+            RSS 订阅
+          </a>
+        </div>
+
+        <div class="scroll-hint" aria-hidden="true">
+          <span class="line"></span>
+          <span>向下滚动 · Scroll</span>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="avatar-orbit" aria-hidden="true"></div>
+        <div class="avatar-card" data-tilt="9">
+          <div class="avatar-frame">
+            <img src={site.avatar} alt={`${site.title} 的头像`} width="170" height="170" />
+          </div>
+          <div class="avatar-inner">
+            <div class="avatar-avatar-row">
+              <img src={site.avatar} alt="" width="120" height="120" />
+            </div>
+            <div class="avatar-meta">
+              <div class="avatar-name">{site.author}</div>
+              <div class="avatar-handle">github.com/didahzy</div>
+            </div>
+          </div>
+        </div>
+        {
+          chipTags.map((t) => (
+            <a class="float-chip" href={tagUrl(t.name)}>
+              {t.name}
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+
+  <!-- 跑马灯 -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      {
+        [0, 1].map(() => (
+          <div class="marquee-group">
+            {[...marqueeItems, ...marqueeItems].map((item) => (
+              <span class="marquee-item">
+                {item} <span class="star">✦</span>
+              </span>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- 统计 -->
+    <section class="section" aria-label="站点统计">
+      <div class="stats-grid">
+        {
+          stats.map((s, i) => (
+            <div class="card stat-card reveal" style={`--delay:${i * 80}ms`}>
+              <span class="stat-num" data-count={s.value}>
+                0
+              </span>
+              <span class="stat-label">{s.label}</span>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- 最新文章 -->
+    <section class="section" aria-labelledby="latest-heading">
+      <div class="section-head reveal">
+        <div>
+          <p class="section-kicker">01 · Latest</p>
+          <h2 class="section-title" id="latest-heading">最新文章</h2>
+        </div>
+        <a class="section-link" href="/posts/">全部文章 <span aria-hidden="true">→</span></a>
+      </div>
+      {
+        latest.length > 0 ? (
+          <div class="posts-grid">
+            {latest.map((post, i) => (
+              <PostCard post={post} featured={i === 0} delay={i * 70} />
+            ))}
+          </div>
+        ) : (
+          <div class="empty-state is-visible">
+            <div class="big">✦</div>
+            还没有文章。
+          </div>
+        )
+      }
+    </section>
+
+    <!-- 标签云 -->
+    {
+      tags.length > 0 && (
+        <section class="section" aria-labelledby="tags-heading">
+          <div class="section-head reveal">
+            <div>
+              <p class="section-kicker">02 · Topics</p>
+              <h2 class="section-title" id="tags-heading">标签云</h2>
+            </div>
+            <a class="section-link" href="/tags/">
+              所有标签 <span aria-hidden="true">→</span>
+            </a>
+          </div>
+          <div class="tag-cloud">
+            {tags.map((t, i) => (
+              <a
+                class="tag reveal"
+                href={tagUrl(t.name)}
+                style={`--delay:${i * 45}ms; --d:${(i % 5) * -1.2}s; font-size:${(0.88 + (t.count / maxTagCount) * 0.42).toFixed(2)}rem`}
+              >
+                {t.name}
+                <span class="count">{t.count}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>

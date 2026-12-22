@@ -1,0 +1,68 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+import { collectTags, publishedPosts } from '../lib/utils';
+
+// 「常驻领域」优先用 site.skills 手动指定的内容；没指定时自动取文章标签
+const all = publishedPosts(await getCollection('posts'));
+const focusTags = site.skills.length > 0 ? site.skills.map((name) => ({ name, count: 0 })) : collectTags(all);
+---
+
+<BaseLayout title="关于" description={`关于 ${site.author}`}>
+  <div class="container inner-page">
+    <header class="page-head">
+      <p class="kicker">About · 关于</p>
+      <h1>关于<span class="accent">我</span></h1>
+    </header>
+
+    <div class="about-grid">
+      <aside class="card about-card reveal">
+        <img src={site.avatar} alt={`${site.author} 的头像`} width="280" height="280" />
+        <h2 class="name">{site.author}</h2>
+        <div class="handle">@didahzy</div>
+        <a class="btn btn-primary" href={site.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </aside>
+
+      <div class="about-body reveal" style="--delay:120ms">
+        {
+          site.bio.length > 0 && (
+            <div class="bio">
+              {site.bio.map((p) => (
+                <p>{p}</p>
+              ))}
+            </div>
+          )
+        }
+
+        {
+          focusTags.length > 0 && (
+            <>
+              <h3 class="about-sub">常驻领域 · Focus</h3>
+              <div class="skills">
+                {focusTags.map((t) => (
+                  <a class="tag" href={`/tags/${encodeURIComponent(t.name)}/`}>
+                    {t.name}
+                  </a>
+                ))}
+              </div>
+            </>
+          )
+        }
+
+        <h3 class="about-sub">找到我 · Elsewhere</h3>
+        <div class="skills">
+          <a class="tag" href={site.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a class="tag" href="/rss.xml">RSS 订阅</a>
+          <a class="tag" href="/posts/">所有文章</a>
+          <a class="tag" href="/tags/">标签</a>
+        </div>
+
+        <div class="about-cta">
+          <a class="btn btn-primary" href="/posts/">去看看文章 →</a>
+          <a class="btn btn-ghost" href="/tags/">按标签浏览</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

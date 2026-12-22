@@ -1,0 +1,89 @@
+---
+import type { Post } from '../lib/utils';
+import { formatDate, postUrl, readingTime, summaryOf, tagUrl, typeLabel } from '../lib/utils';
+
+interface Props {
+  post: Post;
+  variant?: 'card' | 'row';
+  featured?: boolean;
+  delay?: number;
+}
+
+const { post, variant = 'card', featured = false, delay = 0 } = Astro.props;
+const { data } = post;
+const url = postUrl(post);
+const summary = summaryOf(post);
+const mins = readingTime(post.body ?? '');
+const date = formatDate(data.date);
+const [y, m, d] = date.split('-');
+---
+
+{
+  variant === 'card' ? (
+    <article
+      class:list={['card', 'post-card', 'reveal', { 'post-card--featured': featured }]}
+      style={`--delay:${delay}ms`}
+      data-tilt={featured ? '4' : undefined}
+    >
+      <div class="post-meta">
+        <span class="type-badge" data-type={data.type}>{typeLabel(data.type)}</span>
+        <time datetime={data.date.toISOString()}>{date}</time>
+        <span class="sep" aria-hidden="true">/</span>
+        <span>{mins} 分钟阅读</span>
+      </div>
+      <h3 class="post-title">
+        <a href={url}>{data.title}</a>
+      </h3>
+      {summary && <p class="post-summary">{summary}</p>}
+      <div class="post-footer">
+        <div class="post-tags">
+          {data.tags.slice(0, 4).map((t) => (
+            <a class="tag" href={tagUrl(t)}>{t}</a>
+          ))}
+        </div>
+        <a class="post-arrow" href={url} aria-label={`阅读：${data.title}`} tabindex="-1">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+      </div>
+    </article>
+  ) : (
+    <article
+      class="card post-card post-card--row reveal"
+      style={`--delay:${delay}ms`}
+      data-post
+      data-type={data.type}
+      data-tags={data.tags.join('|')}
+      data-search={`${data.title} ${summary} ${data.tags.join(' ')}`}
+    >
+      <div class="row-date" aria-hidden="true">
+        <span class="day">{d}</span>
+        <span class="ym">{y}.{m}</span>
+      </div>
+      <div class="row-body">
+        <div class="post-meta">
+          <span class="type-badge" data-type={data.type}>{typeLabel(data.type)}</span>
+          <time datetime={data.date.toISOString()}>{date}</time>
+        </div>
+        <h3 class="post-title">
+          <a href={url}>{data.title}</a>
+        </h3>
+        {summary && <p class="post-summary">{summary}</p>}
+        <div class="row-foot">
+          <div class="post-tags">
+            {data.tags.map((t) => (
+              <a class="tag" href={tagUrl(t)}>{t}</a>
+            ))}
+          </div>
+          <span class="row-read">{mins} 分钟阅读</span>
+        </div>
+      </div>
+      <a class="post-arrow" href={url} aria-label={`阅读：${data.title}`} tabindex="-1">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </a>
+    </article>
+  )
+}

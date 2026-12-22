@@ -1,0 +1,579 @@
+/* =========================================================
+   文章正文（Markdown）排版
+   ========================================================= */
+.prose {
+  font-size: 1.06rem;
+  line-height: 1.92;
+  color: var(--text);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose > :last-child {
+  margin-bottom: 0;
+}
+
+/* 段落 */
+.prose p {
+  margin: 1.25em 0;
+}
+
+/* 标题 */
+.prose h2,
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6 {
+  position: relative;
+  scroll-margin-top: 112px;
+  color: var(--text);
+}
+.prose h2 {
+  margin: 2.1em 0 0.8em;
+  padding-bottom: 0.4em;
+  font-size: clamp(1.4rem, 2.6vw, 1.72rem);
+  border-bottom: 1px solid var(--border);
+}
+.prose h2::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 42px;
+  height: 2px;
+  background: var(--accent);
+  box-shadow: var(--glow);
+}
+html[data-persona='editorial'] .prose h2::after {
+  box-shadow: none;
+}
+.prose h3 {
+  margin: 1.9em 0 0.65em;
+  font-size: 1.28rem;
+}
+.prose h4 {
+  margin: 1.6em 0 0.5em;
+  font-size: 1.08rem;
+}
+.prose h5,
+.prose h6 {
+  margin: 1.4em 0 0.4em;
+  font-size: 1rem;
+}
+.heading-anchor {
+  position: absolute;
+  left: -1.25em;
+  top: 0;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  padding-right: 6px;
+  color: var(--accent);
+  opacity: 0;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  text-decoration: none;
+  transition: opacity 0.2s, transform 0.2s;
+  transform: translateX(4px);
+}
+.prose h2:hover .heading-anchor,
+.prose h3:hover .heading-anchor,
+.prose h4:hover .heading-anchor,
+.heading-anchor:focus-visible {
+  opacity: 0.85;
+  transform: none;
+}
+
+/* 链接 */
+.prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  transition: color 0.2s, text-decoration-color 0.2s, background-color 0.2s;
+}
+.prose a:hover {
+  text-decoration-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* 强调 */
+.prose strong {
+  font-weight: 700;
+  color: var(--text);
+}
+html[data-persona='editorial'] .prose strong {
+  color: color-mix(in srgb, var(--text) 82%, var(--accent));
+}
+.prose em {
+  font-style: italic;
+}
+.prose del {
+  color: var(--text-3);
+}
+.prose mark {
+  background: color-mix(in srgb, var(--accent-2) 25%, transparent);
+  color: inherit;
+  padding: 0.05em 0.3em;
+  border-radius: 3px;
+}
+
+/* 列表 */
+.prose ul,
+.prose ol {
+  margin: 1.15em 0;
+  padding-left: 1.55em;
+}
+.prose li {
+  margin: 0.42em 0;
+  padding-left: 0.2em;
+}
+.prose li > p {
+  margin: 0.45em 0;
+}
+.prose li > ul,
+.prose li > ol {
+  margin: 0.35em 0;
+}
+.prose ul > li::marker {
+  color: var(--accent);
+}
+.prose ol > li::marker {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.9em;
+}
+html[data-persona='editorial'] .prose ul > li::marker {
+  content: '— ';
+  font-size: 0.8em;
+}
+/* 任务列表 */
+.prose .contains-task-list {
+  list-style: none;
+  padding-left: 0.2em;
+}
+.prose .task-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-left: 0;
+}
+.prose .task-list-item::marker {
+  content: '';
+}
+.prose .task-list-item input[type='checkbox'] {
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  margin-top: 0.42em;
+  accent-color: var(--accent);
+  cursor: default;
+}
+.prose .task-list-item:has(input:checked) {
+  color: var(--text-3);
+}
+
+/* 引用 */
+.prose blockquote {
+  position: relative;
+  margin: 1.7em 0;
+  padding: 14px 22px 14px 24px;
+  border-left: 3px solid var(--quote-border);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--quote-bg);
+  color: var(--text-2);
+}
+.prose blockquote p {
+  margin: 0.5em 0;
+}
+.prose blockquote > :first-child {
+  margin-top: 0;
+}
+.prose blockquote > :last-child {
+  margin-bottom: 0;
+}
+html[data-persona='editorial'] .prose blockquote {
+  font-style: italic;
+  font-size: 1.08em;
+  padding: 18px 26px;
+}
+html[data-persona='editorial'] .prose blockquote::before {
+  content: '“';
+  position: absolute;
+  top: -0.28em;
+  left: 10px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 3.4em;
+  line-height: 1;
+  color: var(--accent);
+  opacity: 0.18;
+  pointer-events: none;
+}
+html[data-persona='terminal'] .prose blockquote::before {
+  content: '/* ';
+  font-family: var(--font-mono);
+  color: var(--accent);
+  opacity: 0.7;
+}
+html[data-persona='terminal'] .prose blockquote::after {
+  content: ' */';
+  font-family: var(--font-mono);
+  color: var(--accent);
+  opacity: 0.7;
+}
+
+/* 分隔线 */
+.prose hr {
+  border: 0;
+  height: 1px;
+  width: 62%;
+  margin: 2.6em auto;
+  background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
+  overflow: visible;
+  position: relative;
+}
+html[data-persona='editorial'] .prose hr::after {
+  content: '❦';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0 14px;
+  background: var(--bg);
+  color: var(--accent);
+  font-size: 1rem;
+  line-height: 1;
+}
+html[data-persona='terminal'] .prose hr::after {
+  content: '// - - - - - - - - //';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0 12px;
+  background: var(--bg);
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+/* 行内代码 */
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 0.16em 0.42em;
+  border-radius: 5px;
+  background: var(--inline-code-bg);
+  color: var(--inline-code-text);
+  border: 1px solid color-mix(in srgb, var(--inline-code-text) 14%, transparent);
+  word-break: break-word;
+}
+html[data-persona='editorial'] .prose :not(pre) > code {
+  border-radius: 2px;
+}
+
+/* 代码块 */
+.prose .code-block {
+  position: relative;
+  margin: 1.7em 0;
+  border-radius: 14px;
+  border: 1px solid var(--code-border);
+  background: var(--code-bg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+html[data-persona='editorial'] .prose .code-block {
+  border-radius: 4px;
+}
+html[data-persona='terminal'] .prose .code-block {
+  border-radius: 4px;
+  box-shadow: 4px 4px 0 rgba(var(--canvas-fg), 0.14);
+}
+.code-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 8px 16px;
+  border-bottom: 1px solid var(--code-border);
+  background: color-mix(in srgb, var(--code-bg) 82%, var(--bg-3));
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-3);
+}
+html[data-persona='editorial'] .code-head {
+  background: color-mix(in srgb, var(--code-bg) 88%, var(--border));
+}
+html[data-persona='terminal'] .code-head::before {
+  content: '● ● ●';
+  letter-spacing: 2px;
+  color: var(--accent);
+  opacity: 0.55;
+  font-size: 0.62rem;
+  margin-right: 4px;
+}
+.code-head .code-dots {
+  display: flex;
+  gap: 6px;
+  margin-right: 4px;
+}
+html[data-persona='terminal'] .code-head .code-dots {
+  display: none;
+}
+.code-head .code-dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff5f56;
+}
+.code-head .code-dots i:nth-child(2) {
+  background: #ffbd2e;
+}
+.code-head .code-dots i:nth-child(3) {
+  background: #27c93f;
+}
+.code-head .code-lang {
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.code-copy {
+  margin-left: auto;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+.code-copy:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.code-copy.is-copied {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.prose .astro-code {
+  margin: 0;
+  padding: 18px 20px;
+  background: var(--code-bg) !important;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.72;
+  overflow-x: auto;
+  tab-size: 2;
+  border-radius: 0;
+}
+.prose .astro-code code {
+  font-family: inherit;
+  background: none;
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+  color: inherit;
+}
+/* Shiki 双主题：按 data-mode 选用 --shiki-light / --shiki-dark */
+.prose .astro-code,
+.prose .astro-code span {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style);
+  font-weight: var(--shiki-light-font-weight);
+  text-decoration: var(--shiki-light-text-decoration);
+}
+html[data-mode='dark'] .prose .astro-code,
+html[data-mode='dark'] .prose .astro-code span {
+  color: var(--shiki-dark);
+  font-style: var(--shiki-dark-font-style);
+  font-weight: var(--shiki-dark-font-weight);
+  text-decoration: var(--shiki-dark-text-decoration);
+}
+
+/* 表格 */
+.prose .table-wrap {
+  margin: 1.7em 0;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  -webkit-overflow-scrolling: touch;
+}
+html[data-persona='editorial'] .prose .table-wrap {
+  border-radius: 2px;
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+.prose thead th {
+  padding: 11px 16px;
+  text-align: left;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--text);
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--border-strong);
+  white-space: nowrap;
+}
+html[data-persona='editorial'] .prose thead th {
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.prose tbody td {
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  color: var(--text-2);
+  vertical-align: top;
+}
+.prose tbody tr:nth-child(even) {
+  background: var(--table-stripe);
+}
+.prose tbody tr {
+  transition: background-color 0.2s;
+}
+.prose tbody tr:hover {
+  background: var(--table-hover);
+}
+.prose table code {
+  white-space: nowrap;
+}
+.prose th[align='center'],
+.prose td[align='center'] {
+  text-align: center;
+}
+.prose th[align='right'],
+.prose td[align='right'] {
+  text-align: right;
+}
+
+/* 图片 */
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.7em auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  cursor: zoom-in;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;
+  background: var(--surface-solid);
+}
+.prose img:hover {
+  transform: translateY(-3px) scale(1.008);
+  box-shadow: var(--shadow-hover);
+}
+html[data-persona='editorial'] .prose img {
+  border-radius: 2px;
+  border: 6px solid var(--surface-solid);
+  outline: 1px solid var(--border);
+}
+.prose p:has(> img:only-child) {
+  margin: 1.9em 0;
+  text-align: center;
+}
+.prose p:has(> img:only-child) img {
+  margin: 0 auto;
+}
+
+/* 脚注 */
+.prose .footnotes {
+  margin-top: 3.4em;
+  padding-top: 1.2em;
+  border-top: 1px solid var(--border);
+  font-size: 0.88rem;
+  color: var(--text-2);
+}
+.prose sup a {
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 0.78em;
+  padding: 0 2px;
+}
+
+/* 数学公式 KaTeX */
+.prose .katex {
+  font-size: 1.08em;
+}
+.prose .katex-display {
+  margin: 1.5em 0;
+  padding: 0.55em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+}
+.prose .katex-display > .katex {
+  white-space: nowrap;
+}
+.prose .katex-display::-webkit-scrollbar {
+  height: 6px;
+}
+
+/* 键盘 / 缩写 / details */
+.prose kbd {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  padding: 0.15em 0.5em;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  background: var(--surface-2);
+}
+.prose details {
+  margin: 1.4em 0;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.prose summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* 首字下沉（仅杂志风格） */
+html[data-persona='editorial'] .prose > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 3.6em;
+  line-height: 0.82;
+  padding: 0.08em 0.12em 0 0;
+  color: var(--accent);
+}
+html[data-persona='editorial'] .prose > p:first-of-type {
+  font-size: 1.08em;
+}
+
+/* 移动端 */
+@media (max-width: 640px) {
+  .prose {
+    font-size: 1rem;
+    line-height: 1.85;
+  }
+  .prose .astro-code {
+    font-size: 0.8rem;
+    padding: 14px 16px;
+  }
+  .heading-anchor {
+    display: none;
+  }
+  .prose h2 {
+    scroll-margin-top: 96px;
+  }
+}

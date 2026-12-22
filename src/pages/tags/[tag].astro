@@ -1,0 +1,47 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { collectTags, publishedPosts, type Post } from '../../lib/utils';
+
+export async function getStaticPaths() {
+  const all = publishedPosts(await getCollection('posts'));
+  const tags = collectTags(all);
+  return tags.map((t) => ({
+    params: { tag: t.name },
+    props: {
+      tag: t.name,
+      posts: all.filter((p) => p.data.tags.includes(t.name)),
+      total: tags.length,
+    },
+  }));
+}
+
+interface Props {
+  tag: string;
+  posts: Post[];
+  total: number;
+}
+
+const { tag, posts, total } = Astro.props;
+---
+
+<BaseLayout title={`标签：${tag}`} description={`标签「${tag}」下的全部文章。`}>
+  <div class="container inner-page">
+    <header class="page-head">
+      <p class="kicker">Tag · 标签</p>
+      <h1>
+        <span class="accent">#</span>{tag}
+      </h1>
+      <p>共 {posts.length} 篇文章带有这个标签（全部标签共 {total} 个）。</p>
+    </header>
+
+    <div class="post-list">
+      {posts.map((post, i) => <PostCard post={post} variant="row" delay={i * 60} />)}
+    </div>
+
+    <p style="margin-top:32px">
+      <a class="section-link" href="/tags/">← 返回所有标签</a>
+    </p>
+  </div>
+</BaseLayout>

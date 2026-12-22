@@ -1,0 +1,127 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Toc from '../../components/Toc.astro';
+import {
+  formatDateCN,
+  neighbors,
+  postUrl,
+  publishedPosts,
+  readingTime,
+  summaryOf,
+  tagUrl,
+  typeLabel,
+  wordCount,
+  type Post,
+} from '../../lib/utils';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  const isProd = import.meta.env.PROD;
+  const visible = isProd ? posts.filter((p) => !p.data.draft) : posts;
+  const published = publishedPosts(posts);
+  return visible.map((post) => ({
+    params: { slug: post.id },
+    props: { post, published },
+  }));
+}
+
+interface Props {
+  post: Post;
+  published: Post[];
+}
+
+const { post, published } = Astro.props;
+const { Content, headings } = await render(post);
+const { data } = post;
+const mins = readingTime(post.body ?? '');
+const words = wordCount(post.body ?? '');
+const summary = summaryOf(post, 160);
+const date = formatDateCN(data.date);
+const { newer, older } = neighbors(published, post);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<BaseLayout title={data.title} description={summary} type="article">
+  <div class="reading-progress" aria-hidden="true"></div>
+  <div class="container">
+    <div class="article-shell">
+      <article class="article-main">
+        <a class="article-back" href="/posts/">
+          <span aria-hidden="true">←</span> 全部文章
+        </a>
+
+        <header class="article-header reveal">
+          <div class="post-meta">
+            <span class="type-badge" data-type={data.type}>{typeLabel(data.type)}</span>
+            <time datetime={data.date.toISOString()}>{date}</time>
+            <span class="sep" aria-hidden="true">/</span>
+            <span>约 {mins} 分钟</span>
+            <span class="sep" aria-hidden="true">/</span>
+            <span>{words} 字</span>
+          </div>
+          <h1 class="article-title">{data.title}</h1>
+          {summary && <p class="article-lead">{summary}</p>}
+          {
+            data.tags.length > 0 && (
+              <div class="article-tags">
+                {data.tags.map((t) => (
+                  <a class="tag" href={tagUrl(t)}>
+                    {t}
+                  </a>
+                ))}
+              </div>
+            )
+          }
+        </header>
+
+        {
+          tocHeadings.length > 0 && (
+            <details class="toc-mobile">
+              <summary>目录 · Contents</summary>
+              <Toc headings={headings} />
+            </details>
+          )
+        }
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        <nav class="post-nav" aria-label="相邻文章">
+          {
+            newer ? (
+              <a class="card prev" href={postUrl(newer)}>
+                <span class="nav-dir">← 上一篇（较新）</span>
+                <span class="nav-title">{newer.data.title}</span>
+              </a>
+            ) : (
+              <span class="nav-empty" aria-hidden="true" />
+            )
+          }
+          {
+            older ? (
+              <a class="card next" href={postUrl(older)}>
+                <span class="nav-dir">下一篇（较早）→</span>
+                <span class="nav-title">{older.data.title}</span>
+              </a>
+            ) : (
+              <span class="nav-empty" aria-hidden="true" />
+            )
+          }
+        </nav>
+      </article>
+
+      <aside class="article-sidebar">
+        {
+          tocHeadings.length > 0 && (
+            <>
+              <p class="toc-title">目录 · Contents</p>
+              <Toc headings={headings} />
+            </>
+          )
+        }
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,95 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { collectTags, publishedPosts, yearOf, type Post } from '../../lib/utils';
+
+const all = publishedPosts(await getCollection('posts'));
+const tags = collectTags(all);
+const techCount = all.filter((p) => p.data.type === 'tech').length;
+const essayCount = all.filter((p) => p.data.type === 'essay').length;
+
+const years: { year: number; posts: Post[] }[] = [];
+for (const post of all) {
+  const y = yearOf(post.data.date);
+  let group = years.find((g) => g.year === y);
+  if (!group) {
+    group = { year: y, posts: [] };
+    years.push(group);
+  }
+  group.posts.push(post);
+}
+---
+
+<BaseLayout title="文章" description="didahzy 的全部技术文章与随笔，支持搜索、按类型与标签筛选。">
+  <div class="container inner-page" data-post-list>
+    <header class="page-head">
+      <p class="kicker">Archive · 文章</p>
+      <h1>所有<span class="accent">文章</span></h1>
+      <p>技术笔记与随笔，按时间倒序排列。支持按关键词搜索、按类型和标签筛选。</p>
+    </header>
+
+    <div class="card filter-bar">
+      <div class="filter-row">
+        <label class="search-box">
+          <span class="sr-only">搜索文章</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
+          <input id="post-search" type="search" placeholder="搜索标题、摘要或标签…" autocomplete="off" />
+        </label>
+        <div class="type-filter" role="group" aria-label="按类型筛选">
+          <button class="chip is-active" type="button" data-filter-type="all" aria-pressed="true">全部</button>
+          <button class="chip" type="button" data-filter-type="tech" aria-pressed="false">技术 {techCount}</button>
+          <button class="chip" type="button" data-filter-type="essay" aria-pressed="false">随笔 {essayCount}</button>
+        </div>
+        <span class="results-count" id="results-count">共 {all.length} 篇</span>
+      </div>
+      {
+        tags.length > 0 && (
+          <div class="filter-row">
+            <div class="tag-chips" role="group" aria-label="按标签筛选">
+              <button class="chip is-active" type="button" data-filter-tag="all" aria-pressed="true">
+                # 全部标签
+              </button>
+              {tags.map((t) => (
+                <button class="chip" type="button" data-filter-tag={t.name} aria-pressed="false">
+                  # {t.name} <span class="t-count">{t.count}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )
+      }
+    </div>
+
+    {
+      years.map((group) => (
+        <section class="year-group" data-year-group aria-label={`${group.year} 年`}>
+          <h2 class="year-label">{group.year}</h2>
+          <div class="post-list">
+            {group.posts.map((post, i) => (
+              <PostCard post={post} variant="row" delay={i * 60} />
+            ))}
+          </div>
+        </section>
+      ))
+    }
+
+    {
+      all.length === 0 && (
+        <div class="empty-state is-visible">
+          <div class="big">✦</div>
+          还没有文章。
+        </div>
+      )
+    }
+
+    <div class="empty-state" id="empty-state" role="status">
+      <div class="big">∅</div>
+      <p>没有找到匹配的文章，换个关键词或清除筛选试试。</p>
+      <button class="btn btn-ghost" type="button" id="reset-filters">清除筛选</button>
+    </div>
+  </div>
+</BaseLayout>

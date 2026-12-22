@@ -1,0 +1,20 @@
+---
+import { site } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <div class="footer-brand">{site.title}</div>
+      <div class="footer-colophon">© {year} {site.author} · 用 Astro 构建</div>
+    </div>
+    <div class="footer-links">
+      <a href={site.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/posts/">文章</a>
+      <a href="/tags/">标签</a>
+      <a href="/about/">关于</a>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,35 @@
+{
+  "name": "didahzy-github-io",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "didahzy's personal site — technical articles and essays",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "verify": "node scripts/verify-dist.mjs",
+    "new": "node scripts/new-post.mjs",
+    "publish": "node scripts/publish.mjs"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
+    "@fontsource/space-grotesk": "^5.3.1",
+    "astro": "^7.5.3",
+    "katex": "^0.19.1",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "pinyin-pro": "^3.29.5",
+    "typescript": "^6.0.3"
+  }
+}
